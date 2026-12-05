@@ -1,0 +1,29 @@
+{
+  "title": "Linux 命令速查地图",
+  "outPrefix": "Linux命令速查地图",
+  "lang": "shell",
+  "foot": "示例以 Ubuntu 22.04 / bash 为准",
+  "pages": [
+    {
+      "id": "p1",
+      "nav": "① 文件与目录",
+      "file": "文件与目录",
+      "sub": "路径 · 目录操作 · 文件增删改查 · 权限",
+      "foot": "示例以 Ubuntu 22.04 / bash 为准"
+    },
+    {
+      "id": "p2",
+      "nav": "② 文本处理",
+      "file": "文本处理",
+      "sub": "grep · sed · awk · 管道与重定向",
+      "foot": "示例以 Ubuntu 22.04 / bash 为准"
+    },
+    {
+      "id": "p3",
+      "nav": "③ 进程与网络",
+      "file": "进程与网络",
+      "sub": "ps · top · kill · ss · curl · 排查思路",
+      "foot": "示例以 Ubuntu 22.04 / bash 为准"
+    }
+  ]
+}

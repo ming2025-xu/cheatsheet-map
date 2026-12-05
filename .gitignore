@@ -1,0 +1,9 @@
+node_modules/
+build/
+out/
+preview/
+package.json
+package-lock.json
+_all.html
+_one.html
+.DS_Store

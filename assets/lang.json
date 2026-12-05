@@ -1,0 +1,67 @@
+{
+  "_comment": "语法高亮预设。每一项是正则 source 字符串（JSON 内反斜杠需转义）。(?!) 表示永不匹配。scaffold.js 按 project.json 的 lang 字段注入 template.html 的 __LANG_CONFIG__。",
+  "none": {
+    "cmt": "(?!)",
+    "str": "(?!)",
+    "num": "(?!)",
+    "dec": "(?!)",
+    "kw": "(?!)",
+    "bi": "(?!)"
+  },
+  "python": {
+    "cmt": "#.*$",
+    "str": "\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'",
+    "num": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d+\\.?\\d*(?:[eE][-+]?\\d+)?[jJ]?)\\b",
+    "dec": "@[A-Za-z_][\\w.]*",
+    "kw": "\\b(and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield|match|case|True|False|None)\\b",
+    "bi": "\\b(print|len|range|enumerate|zip|map|filter|sorted|sum|min|max|abs|round|int|float|str|bool|list|tuple|dict|set|frozenset|bytes|bytearray|open|input|type|isinstance|issubclass|getattr|setattr|hasattr|delattr|dir|help|id|repr|format|iter|next|reversed|any|all|divmod|pow|chr|ord|hex|oct|bin|slice|super|property|staticmethod|classmethod|self|cls)\\b"
+  },
+  "c51": {
+    "cmt": "//.*$|/\\*[\\s\\S]*?\\*/",
+    "str": "\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'",
+    "num": "\\b(?:0[xX][0-9a-fA-F]+|0[bB][01]+|\\d+\\.?\\d*(?:[eE][-+]?\\d+)?[uUlL]*)\\b",
+    "dec": "#[A-Za-z_]+",
+    "kw": "\\b(void|char|int|long|short|float|double|unsigned|signed|static|const|volatile|extern|register|typedef|struct|union|enum|sbit|sfr|sfr16|bit|code|data|idata|xdata|pdata|bdata|reentrant|interrupt|using|if|else|for|while|do|switch|case|default|break|continue|return|goto|sizeof)\\b",
+    "bi": "\\b(main|TMOD|TCON|TH0|TL0|TH1|TL1|TH2|TL2|RCAP2H|RCAP2L|SCON|SBUF|PCON|IE|IP|PSW|ACC|B|SP|DPL|DPH|P0|P1|P2|P3|T2CON|T2MOD|AUXR|AUXR1|WDT_CONTR|ISP_CONTR|IAP_CONTR|IAP_CMD|IAP_TRIG|IAP_ADDRL|IAP_ADDRH|IAP_DATA|CLK_DIV|EA|ET0|ET1|ET2|EX0|EX1|ES|TR0|TR1|TR2|TF0|TF1|TF2|IE0|IE1|IT0|IT1|REN|TI|RI|SM0|SM1|SM2|TB8|RB8|CY|AC|F0|RS0|RS1|OV|PT0|PT1|PT2|PX0|PX1|PS)\\b"
+  },
+  "c": {
+    "cmt": "//.*$|/\\*[\\s\\S]*?\\*/",
+    "str": "\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'",
+    "num": "\\b(?:0[xX][0-9a-fA-F]+u?l?|0[bB][01]+|\\d+\\.?\\d*(?:[eE][-+]?\\d+)?[fFuUlL]*)\\b",
+    "dec": "#[A-Za-z_]+",
+    "kw": "\\b(void|char|int|long|short|float|double|unsigned|signed|static|const|volatile|extern|register|typedef|struct|union|enum|inline|_Bool|size_t|if|else|for|while|do|switch|case|default|break|continue|return|goto|sizeof|NULL|true|false)\\b",
+    "bi": "\\b(printf|scanf|malloc|calloc|realloc|free|memcpy|memset|strlen|strcpy|strncpy|strcmp|strcat|fopen|fclose|fread|fwrite|fprintf|fscanf|sizeof|stdin|stdout|stderr|uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t)\\b"
+  },
+  "javascript": {
+    "cmt": "//.*$|/\\*[\\s\\S]*?\\*/",
+    "str": "`(?:\\\\.|[^`\\\\])*`|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'",
+    "num": "\\b(?:0[xX][0-9a-fA-F]+n?|0[bB][01]+n?|\\d+\\.?\\d*(?:[eE][-+]?\\d+)?n?)\\b",
+    "dec": "@[A-Za-z_$][\\w$]*",
+    "kw": "\\b(var|let|const|function|return|if|else|for|while|do|switch|case|default|break|continue|new|delete|typeof|instanceof|in|of|class|extends|super|this|import|export|from|as|async|await|try|catch|finally|throw|yield|static|get|set|void|null|undefined|true|false)\\b",
+    "bi": "\\b(console|document|window|Array|Object|String|Number|Boolean|Promise|Map|Set|WeakMap|WeakSet|Symbol|JSON|Math|Date|RegExp|Error|setTimeout|setInterval|clearTimeout|clearInterval|fetch|require|module|exports|process|localStorage|sessionStorage)\\b"
+  },
+  "java": {
+    "cmt": "//.*$|/\\*[\\s\\S]*?\\*/",
+    "str": "\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'",
+    "num": "\\b(?:0[xX][0-9a-fA-F]+[lL]?|0[bB][01]+|\\d+\\.?\\d*(?:[eE][-+]?\\d+)?[fFdDlL]?)\\b",
+    "dec": "@[A-Za-z_][\\w.]*",
+    "kw": "\\b(public|private|protected|static|final|abstract|synchronized|volatile|transient|native|strictfp|class|interface|enum|record|extends|implements|new|this|super|void|boolean|byte|char|short|int|long|float|double|if|else|for|while|do|switch|case|default|break|continue|return|try|catch|finally|throw|throws|import|package|instanceof|null|true|false|var)\\b",
+    "bi": "\\b(String|Integer|Long|Double|Float|Boolean|Character|Object|System|Math|ArrayList|LinkedList|HashMap|HashSet|TreeMap|List|Map|Set|Collection|Optional|Stream|Arrays|Collections|StringBuilder|StringBuffer|Exception|RuntimeException|Thread|Runnable)\\b"
+  },
+  "sql": {
+    "cmt": "--.*$|/\\*[\\s\\S]*?\\*/",
+    "str": "'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"",
+    "num": "\\b(?:0[xX][0-9a-fA-F]+|\\d+\\.?\\d*(?:[eE][-+]?\\d+)?)\\b",
+    "dec": "(?!)",
+    "kw": "(?i)\\b(SELECT|FROM|WHERE|GROUP|BY|ORDER|HAVING|JOIN|LEFT|RIGHT|INNER|OUTER|CROSS|ON|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|ALTER|DROP|TABLE|VIEW|INDEX|PRIMARY|KEY|FOREIGN|REFERENCES|CONSTRAINT|UNIQUE|NOT|NULL|DEFAULT|CHECK|AND|OR|IN|BETWEEN|LIKE|IS|EXISTS|DISTINCT|UNION|ALL|CASE|WHEN|THEN|ELSE|END|LIMIT|OFFSET|ASC|DESC|WITH|GRANT|REVOKE|COMMIT|ROLLBACK|BEGIN|TRANSACTION)\\b",
+    "bi": "(?i)\\b(COUNT|SUM|AVG|MIN|MAX|COALESCE|IFNULL|NOW|CURDATE|DATE|CAST|CONVERT|CONCAT|SUBSTRING|LENGTH|UPPER|LOWER|TRIM|ROUND|FLOOR|CEIL|ABS|ROW_NUMBER|RANK|DENSE_RANK|LAG|LEAD|OVER|PARTITION)\\b"
+  },
+  "shell": {
+    "cmt": "#.*$",
+    "str": "\"(?:\\\\.|[^\"\\\\])*\"|'[^']*'",
+    "num": "\\b\\d+\\b",
+    "dec": "\\$\\{?[A-Za-z_][\\w]*\\}?",
+    "kw": "\\b(if|then|else|elif|fi|for|while|until|do|done|case|esac|function|return|break|continue|local|export|readonly|declare|source|in|select|time)\\b",
+    "bi": "\\b(echo|printf|read|cd|pwd|ls|cp|mv|rm|mkdir|rmdir|touch|cat|head|tail|grep|sed|awk|sort|uniq|wc|cut|tr|find|xargs|chmod|chown|curl|wget|tar|zip|unzip|git|npm|node|python|pip|ssh|scp|rsync|kill|ps|top|df|du|which|export|alias)\\b"
+  }
+}

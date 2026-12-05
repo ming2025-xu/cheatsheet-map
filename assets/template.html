@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>__TITLE__</title>
+<style>
+:root{
+  --ink:#1c2430; --sub:#5a6675; --line:#dfe4ea; --bg:#ffffff;
+  --blue:#1e6bb8; --navy:#16365c; --green:#1f7a4d; --teal:#0d7a80;
+  --purple:#6b3fa0; --orange:#c2571a; --brown:#8a5a2b; --red:#b03636;
+  --magenta:#9c2a6b; --slate:#44556b; --olive:#5b6e1f;
+  --code-bg:#f6f8fa; --note-bg:#f1f3f6; --hl:#fff8e1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#8a93a0;font-family:"Microsoft YaHei","Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.sheet{width:1400px;margin:0 auto;background:var(--bg);padding:14px 16px 16px}
+
+/* ---------- 头部 ---------- */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+  border-bottom:3px solid var(--navy);padding-bottom:8px;margin-bottom:12px}
+.head h1{font-size:27px;letter-spacing:.5px;color:var(--navy);line-height:1.1}
+.head h1 b{color:var(--orange)}
+.head .sub{font-size:12px;color:var(--sub);margin-top:4px}
+.nav{display:flex;gap:6px;align-items:center}
+.nav .pill{font-size:11.5px;padding:3px 9px;border-radius:11px;border:1.5px solid var(--line);color:var(--sub);white-space:nowrap}
+.nav .pill.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.nav .tag{font-size:22px;font-weight:800;color:#fff;background:var(--orange);border-radius:8px;padding:2px 12px;white-space:nowrap}
+
+/* ---------- 布局：三列手动分列 ---------- */
+.body{display:flex;gap:12px;align-items:flex-start}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.card{flex:none;border:2px solid var(--c);border-radius:11px;overflow:hidden;background:#fff}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--c);color:#fff;padding:5px 10px;font-size:15px;font-weight:700;letter-spacing:.5px}
+.card-h .en{font-size:10.5px;font-weight:400;opacity:.85;font-family:Consolas,monospace;letter-spacing:0}
+.card-b{padding:8px 10px 9px;font-size:12.2px;line-height:1.62}
+.card-b > * + *{margin-top:6px}
+
+/* 主题色 */
+.t-blue{--c:#1e6bb8}.t-navy{--c:#16365c}.t-green{--c:#1f7a4d}.t-teal{--c:#0d7a80}
+.t-purple{--c:#6b3fa0}.t-orange{--c:#c2571a}.t-brown{--c:#8a5a2b}.t-red{--c:#b03636}
+.t-magenta{--c:#9c2a6b}.t-slate{--c:#44556b}.t-olive{--c:#5b6e1f}
+
+/* ---------- 文本元素 ---------- */
+.lbl{font-weight:700;color:var(--c);font-size:12.5px}
+.card-b h4{font-size:12.5px;color:var(--c);font-weight:700;margin-top:2px}
+.p{color:#2b3542}
+.s{font-size:11.2px;color:var(--sub);line-height:1.55}
+.note{background:var(--note-bg);border-left:3px solid var(--c);padding:5px 8px;border-radius:0 5px 5px 0;font-size:11.5px;line-height:1.58;color:#39424e}
+.tip{background:var(--hl);border:1px dashed #d9a520;border-radius:6px;padding:5px 8px;font-size:11.5px;line-height:1.58;color:#6b4e05}
+.warn{background:#fdf0f0;border:1px solid #e8b4b4;border-radius:6px;padding:5px 8px;font-size:11.5px;line-height:1.58;color:#8b2b2b}
+.kbd{font-family:Consolas,monospace;background:#eef1f5;border:1px solid #d6dbe2;border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:11.5px}
+
+/* 行内代码：默认不换行，但在表格/小盒内允许换行（否则会撑破列宽） */
+code,.ic{font-family:Consolas,"Courier New",monospace;font-size:12px;background:#eef2f7;
+  padding:0 3px;border-radius:3px;color:#0b3d6b;white-space:nowrap}
+td .ic,td code,th .ic,th code,.mini .ic{white-space:normal;overflow-wrap:break-word}
+
+/* ---------- 代码块：允许折行，绝不裁切 ---------- */
+pre.code{background:var(--code-bg);border:1px solid #e3e7ec;border-radius:6px;padding:6px 8px;
+  font-family:Consolas,"Courier New",monospace;font-size:11.9px;line-height:1.56;
+  white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;color:#1c2430}
+pre.code.tight{line-height:1.44}
+pre.code.sm{font-size:11.2px;line-height:1.5}
+.cmt{color:#6a7787;font-style:italic}
+.str{color:#a8360f}
+.num{color:#0a7d55}
+.kw{color:#a01290;font-weight:700}
+.bi{color:#1a5fb4}
+.dec{color:#8a5a00;font-weight:700}
+.op{color:#7a4bbf}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.5}
+th,td{border:1px solid #dbe1e8;padding:2.5px 5px;text-align:left;vertical-align:top;overflow-wrap:break-word;word-break:break-word}
+th{background:#eef2f7;color:var(--c);font-weight:700;white-space:nowrap}
+td.mono,th.mono{font-family:Consolas,monospace;font-size:11.2px}
+tr:nth-child(even) td{background:#fafbfc}
+table.compact th,table.compact td{padding:2px 4px;font-size:11.1px}
+table.grid td{text-align:center}
+
+/* ---------- 对照列表 ---------- */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11.5px;line-height:1.55;align-items:baseline}
+.kv dt{font-family:Consolas,monospace;color:#0b3d6b;font-size:11.4px;white-space:nowrap}
+.kv dd{color:#39424e}
+ul.bul{padding-left:15px;font-size:11.5px;line-height:1.58;color:#39424e}
+ul.bul li+li{margin-top:1px}
+ul.bul li::marker{color:var(--c)}
+ol.num{padding-left:17px;font-size:11.5px;line-height:1.58;color:#39424e}
+
+/* ---------- 两栏小布局 ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two.v{grid-template-columns:1fr}
+.two-a{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.two-b{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+.mini pre.code{font-size:10.4px;line-height:1.46;white-space:pre-wrap;word-break:break-word}
+.row{display:flex;gap:8px;align-items:flex-start}
+.row>*{flex:1}
+.mini{border:1px solid #e3e7ec;border-radius:6px;padding:5px 7px;background:#fcfdfe}
+.mini .t{font-size:11.3px;font-weight:700;color:var(--c);margin-bottom:2px}
+.badge{display:inline-block;font-size:10.5px;padding:0 5px;border-radius:3px;background:var(--c);color:#fff;font-weight:700;vertical-align:1px}
+.badge.g{background:#e8f4ec;color:#1f7a4d;border:1px solid #b9dcc7}
+.badge.r{background:#fbeaea;color:#b03636;border:1px solid #e6bdbd}
+.badge.b{background:#e8f1fa;color:#1e6bb8;border:1px solid #bcd4ea}
+.badge.y{background:#fff6df;color:#8a6a00;border:1px solid #e6d08f}
+hr.sep{border:none;border-top:1px dashed #d5dbe3;margin:2px 0}
+.foot{margin-top:8px;border-top:2px solid var(--navy);padding-top:6px;display:flex;justify-content:space-between;
+  font-size:11px;color:var(--sub)}
+
+/* ---------- 领域组件：引脚/接线/位图/时序/步骤 ---------- */
+/* 引脚标签行 */
+.pinrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.pin{font-family:Consolas,monospace;font-size:11px;background:#eef4fb;border:1px solid #c3d7ec;
+  border-radius:4px;padding:1px 5px;color:#0b3d6b;white-space:nowrap}
+.pin b{color:#b03636;font-weight:700}
+/* 接线说明 */
+.wire{font-size:11.2px;line-height:1.7;color:#39424e}
+.wire b{font-family:Consolas,monospace;color:#0b3d6b}
+/* 寄存器/位域位图 */
+.bits{display:flex;border:1px solid #c9d2dc;border-radius:5px;overflow:hidden;margin-top:3px}
+.bits div{flex:1;text-align:center;font-family:Consolas,monospace;font-size:10.2px;
+  padding:2px 0;border-right:1px solid #dbe1e8;line-height:1.25}
+.bits div:last-child{border-right:none}
+.bits .bn{background:#eef2f7;color:#5a6675;font-size:9.5px}
+.bits .bv{background:#fff;color:#1c2430;font-weight:700}
+.bits .bv.hi{background:#fff3d6;color:#8a5a00}
+.bits .bv.lo{background:#eaf4ee;color:#1f7a4d}
+/* 时序波形容器 */
+.wave{background:#fbfcfd;border:1px solid #e3e7ec;border-radius:6px;padding:4px 6px}
+/* 模块卡片的"接线条" */
+.conn{background:#f4f8fc;border:1px solid #d5e3f0;border-left:3px solid var(--c);
+  border-radius:0 5px 5px 0;padding:4px 8px;font-size:11.3px;line-height:1.62}
+.conn b{font-family:Consolas,monospace;color:#0b3d6b}
+.conn .tg{font-weight:700;color:var(--c);font-family:"Microsoft YaHei",sans-serif}
+/* 编号步骤条 */
+.steps{counter-reset:st;display:flex;flex-direction:column;gap:3px}
+.steps>div{position:relative;padding-left:22px;font-size:11.4px;line-height:1.55;color:#39424e}
+.steps>div::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:1px;
+  width:15px;height:15px;border-radius:50%;background:var(--c);color:#fff;font-size:9.5px;
+  font-weight:700;display:flex;align-items:center;justify-content:center}
+
+svg{display:block;max-width:100%}
+.arrow{color:var(--c);font-weight:700}
+</style>
+</head>
+<body>
+<!--POSTERS-->
+<script>
+/* 语法高亮：配置由 scaffold.js 从 assets/lang.json 注入，此处为占位符 */
+const CFG = __LANG_CONFIG__;
+const TOK = new RegExp([
+  '(' + CFG.cmt + ')',
+  '(' + CFG.str + ')',
+  '(' + CFG.num + ')',
+  '(' + CFG.dec + ')',
+  '(' + CFG.kw  + ')',
+  '(' + CFG.bi  + ')'
+].join('|'), 'gm');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function hl(text){
+  let out='',last=0,m;
+  TOK.lastIndex=0;
+  while((m=TOK.exec(text))){
+    out+=esc(text.slice(last,m.index));
+    const cls=m[1]?'cmt':m[2]?'str':m[3]?'num':m[4]?'dec':m[5]?'kw':m[6]?'bi':'';
+    out+= cls? '<span class="'+cls+'">'+esc(m[0])+'</span>' : esc(m[0]);
+    last=m.index+m[0].length;
+  }
+  return out+esc(text.slice(last));
+}
+document.querySelectorAll('pre.code').forEach(p=>{p.innerHTML=hl(p.textContent);});
+document.querySelectorAll('code').forEach(c=>{c.innerHTML=hl(c.textContent);});
+</script>
+</body>
+</html>
