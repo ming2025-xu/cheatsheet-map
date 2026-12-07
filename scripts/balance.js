@@ -47,6 +47,30 @@ if (!order.length) { console.error('未找到卡片'); process.exit(1); }
 const dup = order.filter((n, i) => order.indexOf(n) !== i);
 if (dup.length) { console.error('卡片注释名重复：' + [...new Set(dup)].join(', ')); process.exit(1); }
 
+const EXHAUSTIVE_MAX = 13;   // 3^13 ≈ 159 万方案，配合 O(n log n) 逆序计数约 1 秒内
+const RESTARTS = 8;          // 启发式搜索的随机重启次数（n > EXHAUSTIVE_MAX 时用）
+
+// 归并计数求逆序对，O(n log n)。原 O(n^2) 版本在 n=15 时总开销约 3.4e9，会假死。
+function countInv(seq) {
+  if (seq.length < 2) return 0;
+  const buf = seq.slice();
+  let inv = 0;
+  const sort = (lo, hi) => {
+    if (hi - lo < 2) return;
+    const mid = (lo + hi) >> 1;
+    sort(lo, mid); sort(mid, hi);
+    let i = lo, j = mid, k = lo;
+    while (i < mid && j < hi) {
+      if (buf[i] <= buf[j]) buf[k++] = buf[i++];
+      else { inv += mid - i; buf[k++] = buf[j++]; }
+    }
+    while (i < mid) buf[k++] = buf[i++];
+    while (j < hi) buf[k++] = buf[j++];
+  };
+  sort(0, buf.length);
+  return inv;
+}
+
 (async () => {
   // ---- 测量高度 ----
   const html = buildHtml(dir, [id]);
@@ -96,12 +120,7 @@ if (dup.length) { console.error('卡片注释名重复：' + [...new Set(dup)].j
   // ---- 求解 ----
   const n = order.length;
   const colH = bins => bins.map(bn => bn.reduce((s, i) => s + h[i], 0) + GAP * Math.max(0, bn.length - 1));
-  const invOf = bins => {
-    const seq = [].concat(...bins);
-    let inv = 0;
-    for (let x = 0; x < n; x++) for (let y = x + 1; y < n; y++) if (seq[x] > seq[y]) inv++;
-    return inv;
-  };
+  const invOf = bins => countInv([].concat(...bins));
   let best = null;
   const consider = bins => {
     for (const i in pins) if (!bins[pins[i]].includes(+i)) return;
@@ -113,7 +132,7 @@ if (dup.length) { console.error('卡片注释名重复：' + [...new Set(dup)].j
   };
   const lexLess = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
 
-  if (n <= 15) {
+  if (n <= EXHAUSTIVE_MAX) {
     const total = Math.pow(3, n);
     for (let mask = 0; mask < total; mask++) {
       const bins = [[], [], []];
@@ -123,28 +142,37 @@ if (dup.length) { console.error('卡片注释名重复：' + [...new Set(dup)].j
       consider(bins);
     }
   } else {
-    // 卡片太多（3^n 爆炸）：按高度降序贪心，再做跨列交换的爬山搜索
-    const idx = [...Array(n).keys()].sort((a, b) => h[b] - h[a]);
-    const bins = [[], [], []];
-    idx.forEach(i => {
-      let t = 0;
-      for (let k = 1; k < 3; k++) if (colH(bins)[k] < colH(bins)[t]) t = k;
-      bins[t].push(i);
-    });
-    bins.forEach(bn => bn.sort((a, b) => a - b));
-    consider(bins);
-    let improved = true, guard = 0;
-    while (improved && guard++ < 200) {
-      improved = false;
-      for (let a = 0; a < 3; a++) for (let c = a + 1; c < 3; c++) {
-        for (const i of bins[a]) for (const j of bins[c]) {
-          const nb = bins.map(bn => bn.slice());
-          nb[a] = nb[a].filter(v => v !== i).concat(j).sort((x, y) => x - y);
-          nb[c] = nb[c].filter(v => v !== j).concat(i).sort((x, y) => x - y);
-          if (nb.some(bn => !bn.length)) continue;
-          const before = best;
-          consider(nb);
-          if (best !== before) { bins.forEach((bn, k) => { bn.length = 0; nb[k].forEach(v => bn.push(v)); }); improved = true; }
+    // 卡片太多（3^n 爆炸）：贪心 + 跨列交换爬山，多起点重启取最优
+    console.log(`卡片 ${n} 张，超过穷举上限 ${EXHAUSTIVE_MAX}，改用启发式搜索（${RESTARTS} 次重启）`);
+    let seed = 12345;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (let r = 0; r < RESTARTS; r++) {
+      const idx = [...Array(n).keys()];
+      if (r === 0) idx.sort((a, b) => h[b] - h[a]);          // 首次：按高度降序
+      else {                                                  // 其余：高度降序基础上加扰动
+        idx.sort((a, b) => (h[b] + rnd() * h[b] * 0.35) - (h[a] + rnd() * h[a] * 0.35));
+      }
+      const bins = [[], [], []];
+      idx.forEach(i => {
+        let t = 0;
+        for (let k = 1; k < 3; k++) if (colH(bins)[k] < colH(bins)[t]) t = k;
+        bins[t].push(i);
+      });
+      bins.forEach(bn => bn.sort((a, b) => a - b));
+      consider(bins);
+      let improved = true, guard = 0;
+      while (improved && guard++ < 200) {
+        improved = false;
+        for (let a = 0; a < 3; a++) for (let c = a + 1; c < 3; c++) {
+          for (const i of bins[a]) for (const j of bins[c]) {
+            const nb = bins.map(bn => bn.slice());
+            nb[a] = nb[a].filter(v => v !== i).concat(j).sort((x, y) => x - y);
+            nb[c] = nb[c].filter(v => v !== j).concat(i).sort((x, y) => x - y);
+            if (nb.some(bn => !bn.length)) continue;
+            const before = best;
+            consider(nb);
+            if (best !== before) { bins.forEach((bn, k) => { bn.length = 0; nb[k].forEach(v => bn.push(v)); }); improved = true; }
+          }
         }
       }
     }
