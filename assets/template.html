@@ -168,6 +168,7 @@ function hl(text){
   }
   return out+esc(text.slice(last));
 }
+// 注意：走 textContent 取值，代码块内若写了真实标签会被静默剥掉（check.js 会报错）
 document.querySelectorAll('pre.code').forEach(p=>{p.innerHTML=hl(p.textContent);});
 document.querySelectorAll('code').forEach(c=>{c.innerHTML=hl(c.textContent);});
 </script>
