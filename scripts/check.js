@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 一站式体检：列高平衡 / 元素溢出 / 代码裁切 / 页码换行 / 导航高亮 / 结构完整性。
+/* 一站式体检：列高平衡 / 卡片位置 / 元素溢出 / 代码裁切 / 高亮结构 / 页码换行 / 导航高亮 / 结构完整性。
  * 用法：node check.js --project <项目目录> [p1 p2 ...] [--json] [--quiet]
  * 退出码：0 = 全部通过；1 = 有 ❌ 项。
  */
@@ -16,6 +16,7 @@ const jsonOut = !!args.json;
 (async () => {
   // ---- 结构检查（不需浏览器）----
   const structErr = [];
+  const scopeErr = [];   // 卡片必须落在 .body > .col 内（pitfalls 第 1、2 条）
   for (const id of ids) {
     const f = path.join(dir, 'build', id + '.html');
     if (!fs.existsSync(f)) { structErr.push(`${id}: 文件缺失`); continue; }
@@ -29,6 +30,49 @@ const jsonOut = !!args.json;
     if (dup.length) structErr.push(`${id}: 卡片注释名重复（balance.js 需要唯一名）：${[...new Set(dup)].join(', ')}`);
     const cards = (s.match(/<div class="card /g) || []).length;
     if (cards !== names.length) structErr.push(`${id}: 卡片数 ${cards} 与注释标记数 ${names.length} 不一致`);
+
+    // 代码块内不得出现真实标签。模板高亮走 el.textContent，会把真标签静默剥掉，
+    // 渲染后内容缺失却查不出。要写 <div> 请用实体 &lt;div&gt;。
+    const codeRe = /<pre class="code[^"]*">([\s\S]*?)<\/pre>/g;
+    let cm;
+    while ((cm = codeRe.exec(s))) {
+      const inner = cm[1];
+      const tag = inner.match(/<(?!\/?(?:span|br)\b)[a-zA-Z][^>]*>/);
+      if (tag) {
+        // 往前找最近的一张卡片注释作为定位信息
+        const before = s.slice(0, cm.index);
+        const allNames = [...before.matchAll(/<!-- =+ (.*?) =+ -->/g)];
+        const cardName = allNames.length ? allNames[allNames.length - 1][1] : '(未找到卡片注释)';
+        structErr.push(`${id} / ${cardName}: 代码块内出现真实标签 ${tag[0]}，高亮会把它静默剥掉——请改用实体 &lt;...&gt;`);
+      }
+    }
+
+    // 卡片必须全部位于 .col 容器内。用深度扫描定位 .body 的直接子元素，
+    // 任何 .card 出现在 .col 之外都是「手挪卡片」留下的结构性错误——
+    // 这类错误 <div> 计数照样相等，旧版 check 完全查不出。
+    const bodyStart = s.indexOf('<div class="body">');
+    const footStart = s.indexOf('<div class="foot">');
+    if (bodyStart < 0 || footStart < 0) {
+      scopeErr.push(`${id}: 找不到 .body / .foot 容器`);
+    } else {
+      const bodyInner = s.slice(bodyStart + '<div class="body">'.length, footStart);
+      // 扫描 .body 的直接子元素
+      const re = /<div\b[^>]*>|<\/div>/g;
+      let depth = 0, m, stray = 0, colCount = 0;
+      while ((m = re.exec(bodyInner))) {
+        const tag = m[0];
+        if (tag.startsWith('</')) { depth--; continue; }
+        if (depth === 0) {
+          // .body 的直接子元素：只允许 <div class="col">
+          if (/^<div\s+class="col"/.test(tag)) colCount++;
+          else if (/^<div\s+class="card/.test(tag)) stray++;
+          else stray++;   // 任何其它直接子元素也不该有
+        }
+        depth++;
+      }
+      if (colCount !== 3) scopeErr.push(`${id}: .body 直接子元素中 .col 为 ${colCount} 个，应为 3 个`);
+      if (stray) scopeErr.push(`${id}: 有 ${stray} 个元素直接挂在 .body 下（不在任何 .col 内）——卡片被挪出了列容器，请用 balance.js 重排，不要手挪`);
+    }
   }
 
   const html = buildHtml(dir, ids);
@@ -39,7 +83,7 @@ const jsonOut = !!args.json;
   await p.goto(fileUrl(f), { waitUntil: 'networkidle0' });
 
   const data = await p.evaluate((pageIds) => {
-    const out = { pages: [], overflow: [], clip: [], tag: [], nav: [], sub: [] };
+    const out = { pages: [], overflow: [], clip: [], tag: [], nav: [], sub: [], hl: [] };
     const nameOf = k => {
       let n = k.previousSibling;
       while (n) {
@@ -87,6 +131,19 @@ const jsonOut = !!args.json;
         if (pre.scrollWidth > pre.clientWidth + 1) {
           const title = pre.closest('.card').querySelector('.card-h span').textContent;
           out.clip.push(`${id} / ${title} :: 超出 ${pre.scrollWidth - pre.clientWidth}px`);
+        }
+      });
+
+      // 语法高亮是否吃掉了内容。
+      // 模板用 hl(el.textContent) 重写 innerHTML：textContent 会剥掉代码块里的真实标签，
+      // 所以源码里 <pre class="code"> 内只应出现转义实体（&lt; &gt;），
+      // 一旦写了真标签，内容会被静默吞掉——渲染后只剩纯文本，check 查不出。
+      sec.querySelectorAll('pre.code').forEach(el => {
+        const inCard = el.closest('.card');
+        const title = inCard ? inCard.querySelector('.card-h span').textContent : '(页眉/页脚)';
+        const bad = [...el.querySelectorAll('*')].filter(e => e.tagName !== 'SPAN');
+        if (bad.length) {
+          out.hl.push(`${id} / ${title} :: 代码块内出现非 span 标签 <${bad[0].tagName.toLowerCase()}>，高亮可能破坏了结构`);
         }
       });
 
@@ -154,8 +211,10 @@ const jsonOut = !!args.json;
 
   const groups = [
     ['结构', structErr],
+    ['卡片位置', scopeErr],
     ['元素溢出', data.overflow],
     ['代码裁切', data.clip],
+    ['高亮结构', data.hl],
     ['页码换行', data.tag],
     ['导航高亮', navErr]
   ];
